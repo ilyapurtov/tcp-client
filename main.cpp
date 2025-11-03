@@ -6,10 +6,11 @@ static std::mutex mutex;
 int main() {
   TcpClient client("127.0.0.1", "8080");
 
-  client.pollMessages([&](const std::string& message) {
+  client.pollMessages([&](const std::string_view message) {
     std::lock_guard guard(mutex);
     std::cout << message << std::endl;
   });
+
 
   std::string msg;
   do {
@@ -19,5 +20,6 @@ int main() {
     }
   } while (!msg.empty());
   system("pause");
+  client.disconnect();
   return 0;
 }

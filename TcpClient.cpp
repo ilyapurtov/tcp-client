@@ -4,7 +4,7 @@
 #include <winsock2.h>
 #include "tcp/TcpSocketError.h"
 
-TcpClient::TcpClient(const std::string &ip, const std::string &port) : TcpSocket(ip, port) {
+TcpClient::TcpClient(const std::string& ip, const std::string& port) : TcpSocket(ip, port) {
   if (const int iResult = connect(*pmSocket, pmAddr->ai_addr, pmAddr->ai_addrlen); iResult == SOCKET_ERROR) {
     if (WSAGetLastError() == WSAEWOULDBLOCK) {
       fd_set writeSet;
@@ -26,7 +26,7 @@ TcpClient::TcpClient(const std::string &ip, const std::string &port) : TcpSocket
   }
 }
 
-void TcpClient::pollMessages_(const std::function<void(const std::string &message)> &onMessage) const {
+void TcpClient::pollMessages_(const std::function<void(std::string_view)>& onMessage) const {
   while (mRunning) {
     if (const auto message = receiveMessage(); message.has_value()) {
       onMessage(message.value());
@@ -34,17 +34,15 @@ void TcpClient::pollMessages_(const std::function<void(const std::string &messag
   }
 }
 
-void TcpClient::pollMessages(const std::function<void(const std::string &message)> &onMessage) {
-  if (!mRunning) {
-    mRunning = true;
-    pollingThread = std::make_unique<std::thread>([&] { pollMessages_(onMessage); });
-  }
+void TcpClient::pollMessages(const std::function<void(std::string_view)>& onMessage) {
+  mRunning = true;
+  pollingThread = std::make_unique<std::thread>([&] { pollMessages_(onMessage); });
 }
 
 void TcpClient::disconnect() {
   if (mRunning) {
     mRunning = false;
-    if (pollingThread->joinable()) {
+    if (pollingThread && pollingThread->joinable()) {
       pollingThread->join();
     }
   }

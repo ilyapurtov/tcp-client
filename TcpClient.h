@@ -11,11 +11,11 @@ public:
   TcpClient(const std::string& ip, const std::string& port);
   ~TcpClient() override;
 
-  void pollMessages(const std::function<void(const std::string& message)>& onMessage);
+  void pollMessages(const std::function<void(std::string_view)>& onMessage);
   void disconnect();
 
 private:
   std::unique_ptr<std::thread> pollingThread = nullptr;
 
-  void pollMessages_(const std::function<void(const std::string& message)>& onMessage) const;
+  void pollMessages_(const std::function<void(std::string_view)>& onMessage) const;
 };
